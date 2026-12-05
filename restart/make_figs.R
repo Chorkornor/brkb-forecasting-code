@@ -1,0 +1,16 @@
+RDIR <- "restart"
+d <- readRDS(file.path(RDIR, "results/02_direction_ladder.rds"))$res; v <- readRDS(file.path(RDIR, "results/03_volatility_ladder.rds"))$res
+lab_d <- c("Always predict UP", "Same direction as today", "Opposite of today", "AR(5) regression", "ML: past 5 returns", "ML: + technical indicators", "ML: + VIX / SPY / 10y yield", "ML, SHUFFLED labels (control)")
+ci <- do.call(rbind, lapply(strsplit(d$CI95, "-"), as.numeric))
+png(file.path(RDIR, "figs/02_direction_ladder.png"), width = 1500, height = 800, res = 160, family = "sans")
+par(mar = c(4, 14, 3, 2)); y <- rev(seq_len(nrow(d)))
+plot(d$DirAcc, y, xlim = c(46, 57), ylim = c(0.5, nrow(d) + 0.5), pch = 19, cex = 1.3, yaxt = "n", xlab = "Accuracy of next-day direction (%)", ylab = "", main = "Direction ladder (walk-forward test 2019-2026, 95% CI)", col = ifelse(seq_len(nrow(d)) == 1, "#C0392B", "#1F3864"))
+segments(ci[, 1], y, ci[, 2], y, lwd = 2, col = ifelse(seq_len(nrow(d)) == 1, "#C0392B", "#1F3864")); axis(2, at = y, labels = lab_d, las = 1, cex.axis = 0.85)
+abline(v = 50, lty = 2, col = "grey40"); text(50, nrow(d) + 0.45, "50% = coin flip", cex = 0.8, col = "grey30"); grid(ny = NA, col = "grey90"); dev.off()
+lab_v <- c("V0 last 5 days", "V1 EWMA", "V2 GARCH", "V3 HAR", "V4 HAR-X (+VIX)", "V5 ML")
+png(file.path(RDIR, "figs/03_vol_ladder.png"), width = 1500, height = 750, res = 160, family = "sans")
+par(mfrow = c(1, 2), mar = c(4, 9, 3, 1)); k <- 1:6; yy <- rev(k)
+barplot(rev(v$QLIKE[k]), horiz = TRUE, names.arg = rev(lab_v), las = 1, col = c("#1F3864", rep("#8EA9DB", 5)), xlim = c(0, 0.28), xlab = "QLIKE (lower = better)", main = "Forecast error", cex.names = 0.85)
+barplot(rev(v$VolUp_acc[k]), horiz = TRUE, names.arg = rep("", 6), col = c("#1F3864", rep("#8EA9DB", 5)), xlim = c(40, 75), xpd = FALSE, xlab = "Accuracy of 'will volatility rise?' (%)", main = "Volatility-direction accuracy")
+abline(v = 51.9, lty = 2, col = "grey40"); abline(v = 67.6, lty = 3, col = "#C0392B"); legend("bottomright", c("Majority class 51.9%", "Simple rule, no model 67.6%"), lty = c(2, 3), col = c("grey40", "#C0392B"), cex = 0.7, bty = "n"); dev.off()
+cat("ok\n")

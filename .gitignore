@@ -1,0 +1,15 @@
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+*.rds
+*.csv
+*.docx
+*.pdf
+*/data/*
+!*/data/.gitkeep
+*/results/*
+!*/results/.gitkeep
+*/figs/*
+!*/figs/.gitkeep
+news_data/
